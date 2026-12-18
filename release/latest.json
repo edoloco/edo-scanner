@@ -1,0 +1,5 @@
+{
+  "version": "1.0.0",
+  "notes": "Primera versión: escáner de QR y códigos de barras, OCR sin internet, lectura con Gemini, bandeja compartida con el PC por el navegador y autoactualización.",
+  "apk": "https://raw.githubusercontent.com/edoloco/edo-scanner/main/release/Edo-Scanner.apk"
+}

@@ -15,8 +15,8 @@ import java.net.URL
 import kotlin.concurrent.thread
 
 /**
- * Autoactualización: consulta la última versión publicada en GitHub Releases
- * (repositorio BuildConfig.UPDATE_REPO), descarga la APK y abre el instalador de Android.
+ * Autoactualización: consulta release/latest.json en el repositorio de GitHub
+ * (BuildConfig.UPDATE_REPO), descarga la APK y abre el instalador de Android.
  */
 object Updater {
     data class Release(val version: String, val notes: String, val apkUrl: String)
@@ -46,22 +46,21 @@ object Updater {
         }
     }
 
+    /**
+     * Lee release/latest.json del repositorio. Formato:
+     * {"version":"1.0.1","notes":"...","apk":"https://.../Edo-Scanner.apk"}
+     * "apk" puede apuntar al archivo del repositorio o a la APK adjunta en un Release de GitHub.
+     */
     private fun latest(): Release {
-        val c = URL("https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/releases/latest").openConnection() as HttpURLConnection
-        c.setRequestProperty("Accept", "application/vnd.github+json")
+        val url = "https://raw.githubusercontent.com/${BuildConfig.UPDATE_REPO}/main/release/latest.json?t=${System.currentTimeMillis()}"
+        val c = URL(url).openConnection() as HttpURLConnection
         c.setRequestProperty("User-Agent", "Edo-Scanner")
+        c.setRequestProperty("Cache-Control", "no-cache")
         c.connectTimeout = 15_000; c.readTimeout = 15_000
         if (c.responseCode == 404) throw IllegalStateException("aún no hay versiones publicadas")
         if (c.responseCode != 200) throw IllegalStateException("HTTP ${c.responseCode}")
         val o = JSONObject(c.inputStream.bufferedReader().readText())
-        val assets = o.getJSONArray("assets")
-        var apk = ""
-        for (i in 0 until assets.length()) {
-            val as_ = assets.getJSONObject(i)
-            if (as_.getString("name").endsWith(".apk")) { apk = as_.getString("browser_download_url"); break }
-        }
-        if (apk.isEmpty()) throw IllegalStateException("la versión publicada no trae APK")
-        return Release(o.getString("tag_name").removePrefix("v"), o.optString("body"), apk)
+        return Release(o.getString("version").removePrefix("v"), o.optString("notes"), o.getString("apk"))
     }
 
     fun newer(remote: String, local: String): Boolean {
