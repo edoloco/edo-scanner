@@ -17,6 +17,12 @@ object Prefs {
         p(c).edit().putString("gemini_key", key.trim()).putString("gemini_model", model.trim())
             .putString("gemini_prompt", prompt.trim()).apply()
 
+    fun gunLayout(c: Context) = p(c).getString("gun_layout", "latam") ?: "latam"
+    fun gunSuffix(c: Context) = p(c).getString("gun_suffix", "enter") ?: "enter"
+    fun gunToTray(c: Context) = p(c).getBoolean("gun_tray", false)
+    fun setGun(c: Context, layout: String, suffix: String, tray: Boolean) =
+        p(c).edit().putString("gun_layout", layout).putString("gun_suffix", suffix).putBoolean("gun_tray", tray).apply()
+
     fun lastUpdateCheck(c: Context) = p(c).getLong("last_update_check", 0)
     fun setLastUpdateCheck(c: Context) = p(c).edit().putLong("last_update_check", System.currentTimeMillis()).apply()
 }

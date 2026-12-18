@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
             else startActivity(Intent(this, ScanActivity::class.java).putExtra(ScanActivity.EXTRA_LINK, true))
         }
 
+        findViewById<View>(R.id.btnGun).setOnClickListener { startActivity(Intent(this, GunActivity::class.java)) }
         findViewById<View>(R.id.btnScan).setOnClickListener { startActivity(Intent(this, ScanActivity::class.java)) }
         findViewById<View>(R.id.btnOcr).setOnClickListener { startActivity(Intent(this, OcrActivity::class.java)) }
         findViewById<View>(R.id.btnFiles).setOnClickListener { pickFiles.launch(arrayOf("*/*")) }

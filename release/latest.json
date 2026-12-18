@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
-  "notes": "Nuevo: conecta el teléfono con el PC desde cualquier red. En el PC abre edoloco.github.io/edo-scanner y toca \"Vincular PC\" en la app para escanear el código.",
+  "version": "1.2.0",
+  "notes": "Nuevo: Modo pistola lectora. El teléfono se conecta al PC por Bluetooth como un teclado y escribe cada código escaneado en el campo donde esté el cursor, seguido de Enter o Tab.",
   "apk": "https://raw.githubusercontent.com/edoloco/edo-scanner/main/release/Edo-Scanner.apk"
 }
