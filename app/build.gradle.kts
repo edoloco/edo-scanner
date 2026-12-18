@@ -5,6 +5,12 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Datos públicos de Supabase (URL y clave anon/publishable), en supabase.properties
+val supa = Properties().apply {
+    val f = rootProject.file("supabase.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 val keyProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -18,11 +24,13 @@ android {
         applicationId = "com.edo.scanner"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         // Repositorio de GitHub donde se publican las versiones (releases) para la autoactualización
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         androidResources { localeFilters += listOf("es", "en") }
+        buildConfigField("String", "SUPABASE_URL", "\"${supa.getProperty("url", "")}\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"${supa.getProperty("key", "")}\"")
         buildConfigField("String", "UPDATE_REPO", "\"edoloco/edo-scanner\"")
     }
 

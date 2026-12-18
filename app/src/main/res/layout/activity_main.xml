@@ -34,11 +34,23 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="16dp" android:background="@drawable/card_bg"
             android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="PC por internet" android:textSize="18sp" android:textStyle="bold" />
+            <TextView android:id="@+id/txtCloud" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:textSize="15sp" android:lineSpacingExtra="4dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnLink"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:text="Vincular PC" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:background="@drawable/card_bg"
+            android:orientation="vertical" android:padding="16dp">
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:gravity="center_vertical">
                 <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                    android:text="Conexión con el PC" android:textSize="18sp" android:textStyle="bold" />
+                    android:text="Misma red Wi‑Fi (sin internet)" android:textSize="18sp" android:textStyle="bold" />
                 <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swServer"
                     android:layout_width="wrap_content" android:layout_height="wrap_content" />
             </LinearLayout>

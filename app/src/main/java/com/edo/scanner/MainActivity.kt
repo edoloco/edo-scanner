@@ -31,6 +31,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sw: MaterialSwitch
     private lateinit var txtServer: TextView
     private lateinit var txtUrl: TextView
+    private lateinit var txtCloud: TextView
+    private lateinit var btnLink: com.google.android.material.button.MaterialButton
+    private val syncTick = object : Runnable { override fun run() { Cloud.sync(); list.postDelayed(this, 4000) } }
     private val refresh: () -> Unit = { render() }
 
     private val pickFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -52,6 +55,13 @@ class MainActivity : AppCompatActivity() {
         sw = findViewById(R.id.swServer)
         txtServer = findViewById(R.id.txtServer)
         txtUrl = findViewById(R.id.txtUrl)
+        txtCloud = findViewById(R.id.txtCloud)
+        btnLink = findViewById(R.id.btnLink)
+        btnLink.setOnClickListener {
+            if (Cloud.linked) AlertDialog.Builder(this).setMessage("¿Desvincular el PC? Para volver a conectarlo tendrás que escanear su código otra vez.")
+                .setPositiveButton("Desvincular") { _, _ -> Cloud.unlink() }.setNegativeButton("Cancelar", null).show()
+            else startActivity(Intent(this, ScanActivity::class.java).putExtra(ScanActivity.EXTRA_LINK, true))
+        }
 
         findViewById<View>(R.id.btnScan).setOnClickListener { startActivity(Intent(this, ScanActivity::class.java)) }
         findViewById<View>(R.id.btnOcr).setOnClickListener { startActivity(Intent(this, OcrActivity::class.java)) }
@@ -66,8 +76,8 @@ class MainActivity : AppCompatActivity() {
         Updater.checkOnLaunch(this)
     }
 
-    override fun onStart() { super.onStart(); Store.addListener(refresh); render() }
-    override fun onStop() { Store.removeListener(refresh); super.onStop() }
+    override fun onStart() { super.onStart(); Store.addListener(refresh); render(); list.post(syncTick) }
+    override fun onStop() { list.removeCallbacks(syncTick); Store.removeListener(refresh); super.onStop() }
 
     private fun startServer() {
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -88,6 +98,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun render() {
+        when {
+            !Cloud.configured -> { txtCloud.text = "Aún no está configurado el servidor."; btnLink.isEnabled = false }
+            Cloud.linked -> {
+                txtCloud.text = "✅ Vinculado. Todo lo que escanees aparece en tu PC, en cualquier red. Para ver la bandeja en el PC abre ${Cloud.PAGE.removePrefix("https://")}"
+                btnLink.text = "Desvincular"
+            }
+            else -> {
+                txtCloud.text = "En el PC abre ${Cloud.PAGE.removePrefix("https://")} y toca \"Vincular PC\" para escanear el código que aparece. Funciona desde cualquier red."
+                btnLink.text = "Vincular PC"
+            }
+        }
         val srv = TransferService.server
         sw.isChecked = srv != null
         if (srv != null) {
@@ -96,7 +117,7 @@ class MainActivity : AppCompatActivity() {
             txtServer.text = "En el PC abre el navegador y escribe esta dirección. Luego ingresa el PIN. Todo lo que escanees aparecerá allí, y lo que envíes desde el PC llegará aquí."
         } else {
             txtUrl.visibility = View.GONE
-            txtServer.text = "Activa la conexión. En el PC, abre el navegador (Chrome, Edge…) con la dirección que aparecerá aquí. El PC y el teléfono deben estar en la misma red Wi‑Fi. No hay que instalar nada en el PC."
+            txtServer.text = "Alternativa sin internet: si el PC y el teléfono están en la misma red Wi‑Fi, activa esto y abre en el PC la dirección que aparecerá."
         }
 
         list.removeAllViews()

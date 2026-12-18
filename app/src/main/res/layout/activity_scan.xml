@@ -5,7 +5,7 @@
         android:layout_width="match_parent" android:layout_height="match_parent" />
     <View android:layout_width="260dp" android:layout_height="260dp" android:layout_gravity="center"
         android:background="@drawable/scan_frame" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    <TextView android:id="@+id/hint" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_gravity="bottom" android:padding="24dp" android:gravity="center"
         android:background="#88000000" android:textColor="#FFF" android:textSize="15sp"
         android:text="Apunta a un código QR o de barras. Lo que leas se guarda en la bandeja y aparece en el PC." />

@@ -49,6 +49,8 @@ object Store {
     private val items = CopyOnWriteArrayList<Item>()
     private val listeners = CopyOnWriteArrayList<() -> Unit>()
     private val main = Handler(Looper.getMainLooper())
+    /** Avisa a Cloud de cada elemento nuevo para subirlo si el PC está vinculado. */
+    @Volatile var onAdded: ((Item) -> Unit)? = null
     private const val MAX_ITEMS = 200
 
     val dir: File get() = File(ctx.filesDir, "items").apply { mkdirs() }
@@ -125,6 +127,7 @@ object Store {
             items.remove(oldest); File(dir, oldest.id).delete()
         }
         save(); notifyChanged()
+        onAdded?.invoke(item)
     }
 
     private fun save() {

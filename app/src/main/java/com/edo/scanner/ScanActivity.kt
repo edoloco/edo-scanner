@@ -38,6 +38,11 @@ class ScanActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_scan)
+        if (intent.getBooleanExtra(EXTRA_LINK, false)) {
+            title = "Vincular PC"
+            findViewById<android.widget.TextView>(R.id.hint).text =
+                "En el PC abre ${Cloud.PAGE.removePrefix("https://")} y apunta la cámara al código que aparece en la pantalla."
+        }
         findViewById<android.view.View>(R.id.btnTorch).setOnClickListener {
             camera?.let { c -> c.cameraControl.enableTorch(c.cameraInfo.torchState.value != 1) }
         }
@@ -71,6 +76,11 @@ class ScanActivity : AppCompatActivity() {
     private fun found(code: Barcode) {
         if (!busy.compareAndSet(false, true)) return
         val value = code.rawValue ?: return
+        Cloud.channelFromQr(value)?.let { ch -> linkPc(ch); return }
+        if (intent.getBooleanExtra(EXTRA_LINK, false)) {
+            runOnUiThread { Toast.makeText(this, "Ese no es el código de la página de Edo-Scanner", Toast.LENGTH_SHORT).show() }
+            busy.set(false); return
+        }
         val kind = typeName(code)
         Store.addText(value, "phone", kind)
         val isUrl = code.valueType == Barcode.TYPE_URL || value.startsWith("http://") || value.startsWith("https://")
@@ -86,6 +96,19 @@ class ScanActivity : AppCompatActivity() {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(value))) }; busy.set(false)
         }
         b.show()
+    }
+
+    private fun linkPc(ch: String) {
+        if (!Cloud.configured) { Toast.makeText(this, "Servidor no configurado", Toast.LENGTH_LONG).show(); busy.set(false); return }
+        Toast.makeText(this, "Vinculando…", Toast.LENGTH_SHORT).show()
+        Cloud.link(ch) { ok, err ->
+            runOnUiThread {
+                if (ok) { Toast.makeText(this, "PC vinculado ✅", Toast.LENGTH_LONG).show(); finish() }
+                else AlertDialog.Builder(this).setTitle("No se pudo vincular")
+                    .setMessage("Revisa que el teléfono tenga internet.\n\n${err ?: ""}")
+                    .setPositiveButton("Reintentar") { _, _ -> busy.set(false) }.show()
+            }
+        }
     }
 
     private fun typeName(c: Barcode): String {
@@ -108,6 +131,8 @@ class ScanActivity : AppCompatActivity() {
         }
         return if (qr) "Código QR" else "Código de barras ($fmt)"
     }
+
+    companion object { const val EXTRA_LINK = "link" }
 
     override fun onDestroy() { executor.shutdown(); scanner.close(); super.onDestroy() }
 }
