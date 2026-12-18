@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="edo_red">#A3192B</color>
+    <color name="edo_red_dark">#7A1020</color>
+    <color name="edo_ink">#1A1A1A</color>
+    <color name="edo_paper">#FAF7F5</color>
+
+    <style name="Base.Edo" parent="Theme.Material3.Light">
+        <item name="colorPrimary">@color/edo_red</item>
+        <item name="colorPrimaryDark">@color/edo_red_dark</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondary">@color/edo_ink</item>
+        <item name="android:windowBackground">@color/edo_paper</item>
+        <item name="android:statusBarColor">@color/edo_red_dark</item>
+    </style>
+
+    <style name="Theme.Edo" parent="Base.Edo" />
+
+    <style name="Theme.Edo.NoBar" parent="Theme.Edo">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="Theme.Edo.Transparent" parent="Theme.Edo">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>

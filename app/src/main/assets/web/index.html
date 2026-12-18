@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edo-Scanner</title>
+<link rel="icon" href="/logo.png">
+<style>
+  :root { --red:#A3192B; --ink:#1A1A1A; --paper:#FAF7F5; --line:#E6DFDB; --muted:#6B6360; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--paper); color:var(--ink); }
+  header { display:flex; align-items:center; gap:14px; padding:14px 24px; background:#fff; border-bottom:1px solid var(--line); }
+  header img { width:48px; height:48px; }
+  header h1 { font-size:20px; margin:0; }
+  header .dev { margin-left:auto; color:var(--muted); font-size:14px; }
+  main { max-width:1100px; margin:0 auto; padding:24px; display:grid; grid-template-columns: 1fr 360px; gap:24px; }
+  @media (max-width: 860px) { main { grid-template-columns:1fr; } }
+  h2 { font-size:16px; margin:0 0 12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .item { border-top:1px solid var(--line); padding:14px 0; display:flex; gap:14px; align-items:flex-start; }
+  .item:first-of-type { border-top:none; }
+  .thumb { width:96px; height:96px; object-fit:cover; border-radius:8px; background:#eee; flex:none; }
+  .ficon { width:96px; height:96px; border-radius:8px; background:#F3ECE9; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--red); flex:none; }
+  .body { flex:1; min-width:0; }
+  .meta { color:var(--muted); font-size:13px; margin-bottom:6px; }
+  .tag { display:inline-block; font-size:11px; padding:2px 8px; border-radius:99px; background:#F3ECE9; color:var(--red); margin-right:6px; }
+  pre { white-space:pre-wrap; word-wrap:break-word; margin:0 0 8px; font-family:inherit; font-size:15px; max-height:240px; overflow:auto; }
+  button, .btn { font:inherit; font-size:14px; border:1px solid var(--line); background:#fff; padding:6px 12px; border-radius:8px; cursor:pointer; color:var(--ink); text-decoration:none; display:inline-block; margin-right:6px; }
+  button.primary { background:var(--red); border-color:var(--red); color:#fff; }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:28px 12px; text-align:center; color:var(--muted); cursor:pointer; margin-bottom:16px; }
+  .drop.over { border-color:var(--red); background:#FFF5F5; }
+  textarea { width:100%; min-height:110px; font:inherit; padding:10px; border:1px solid var(--line); border-radius:8px; margin-bottom:8px; }
+  #login { max-width:340px; margin:12vh auto; text-align:center; }
+  #login img { width:120px; }
+  #pin { font-size:32px; letter-spacing:12px; text-align:center; width:200px; padding:8px; border:1px solid var(--line); border-radius:8px; margin:12px 0; }
+  .empty { color:var(--muted); padding:24px 0; text-align:center; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 16px; border-radius:8px; opacity:0; transition:opacity .2s; }
+  .toast.show { opacity:1; }
+  progress { width:100%; }
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <img src="/logo.png" alt="Edo">
+  <h1>Edo-Scanner</h1>
+  <p>Escribe el PIN que aparece en tu teléfono.</p>
+  <form id="loginForm"><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" autofocus><br>
+  <button class="primary" type="submit">Entrar</button></form>
+  <p id="loginErr" style="color:var(--red)"></p>
+</div>
+
+<div id="app" hidden>
+  <header><img src="/logo.png" alt=""><h1>Edo-Scanner</h1><span class="dev" id="dev"></span></header>
+  <main>
+    <section class="card">
+      <h2>Bandeja</h2>
+      <div id="list"></div>
+    </section>
+    <aside>
+      <div class="card">
+        <h2>Enviar al teléfono</h2>
+        <label class="drop" id="drop">Arrastra archivos aquí<br>o haz clic para elegirlos
+          <input type="file" id="file" multiple hidden></label>
+        <div id="progress"></div>
+        <textarea id="text" placeholder="Escribe o pega un texto para el teléfono"></textarea>
+        <button class="primary" id="sendText">Enviar texto</button>
+      </div>
+    </aside>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let lastSig = "";
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
+function esc(s){ return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function size(n){ if(n<1024) return n+" B"; if(n<1048576) return (n/1024).toFixed(0)+" KB"; return (n/1048576).toFixed(1)+" MB"; }
+function when(t){ return new Date(t).toLocaleString(); }
+function ext(n){ const i=n.lastIndexOf("."); return i>0 ? n.slice(i+1).toUpperCase().slice(0,4) : "ARCH"; }
+
+async function load(){
+  const r = await fetch("/api/items", {cache:"no-store"});
+  if (r.status === 401) { $("#app").hidden = true; $("#login").hidden = false; return; }
+  const data = await r.json();
+  $("#login").hidden = true; $("#app").hidden = false;
+  $("#dev").textContent = "Conectado a " + data.device;
+  const sig = data.items.map(i=>i.id).join(",");
+  if (sig === lastSig) return; lastSig = sig;
+  const list = $("#list");
+  if (!data.items.length) { list.innerHTML = '<div class="empty">Todavía no hay nada. Escanea algo en el teléfono y aparecerá aquí.</div>'; return; }
+  list.innerHTML = data.items.map(i => {
+    const from = i.origin === "pc" ? "Enviado desde el PC" : "Desde el teléfono";
+    if (i.kind === "text") return `<div class="item"><div class="ficon">Aa</div><div class="body">
+      <div class="meta"><span class="tag">${from}</span>${esc(i.name)} · ${when(i.time)}</div>
+      <pre>${esc(i.text)}</pre>
+      <button data-copy="${i.id}">Copiar</button><button data-del="${i.id}">Quitar</button></div></div>`;
+    const img = i.mime.startsWith("image/");
+    return `<div class="item">${img ? `<img class="thumb" src="/api/file/${i.id}" loading="lazy">` : `<div class="ficon">${esc(ext(i.name))}</div>`}
+      <div class="body"><div class="meta"><span class="tag">${from}</span>${size(i.size)} · ${when(i.time)}</div>
+      <div style="margin-bottom:8px;word-break:break-all">${esc(i.name)}</div>
+      <a class="btn" href="/api/file/${i.id}" target="_blank">Abrir</a>
+      <a class="btn" href="/api/file/${i.id}?dl=1">Descargar</a>
+      <button data-del="${i.id}">Quitar</button></div></div>`;
+  }).join("");
+  window._items = Object.fromEntries(data.items.map(i=>[i.id,i]));
+}
+
+$("#list").addEventListener("click", async e => {
+  const c = e.target.dataset.copy, d = e.target.dataset.del;
+  if (c) { await copy(window._items[c].text); toast("Copiado"); }
+  if (d) { await fetch("/api/delete/"+d, {method:"POST"}); lastSig=""; load(); }
+});
+
+async function copy(t){
+  try { await navigator.clipboard.writeText(t); }
+  catch { const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+}
+
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const r = await fetch("/api/login", {method:"POST", body: JSON.stringify({pin: $("#pin").value.trim()})});
+  if (r.ok) { $("#loginErr").textContent=""; lastSig=""; load(); } else $("#loginErr").textContent = "PIN incorrecto";
+});
+
+function upload(file){
+  return new Promise(res => {
+    const row = document.createElement("div"); row.innerHTML = `<div class="meta">${esc(file.name)}</div><progress max="100" value="0"></progress>`;
+    $("#progress").appendChild(row);
+    const x = new XMLHttpRequest();
+    x.open("POST", "/api/upload?name=" + encodeURIComponent(file.name));
+    x.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    x.upload.onprogress = e => { if (e.lengthComputable) row.querySelector("progress").value = e.loaded/e.total*100; };
+    x.onloadend = () => { row.remove(); res(x.status === 200); };
+    x.send(file);
+  });
+}
+async function uploadAll(files){
+  let ok = 0; for (const f of files) if (await upload(f)) ok++;
+  toast(ok + " archivo(s) enviados al teléfono"); lastSig=""; load();
+}
+$("#file").addEventListener("change", e => { uploadAll([...e.target.files]); e.target.value=""; });
+const drop = $("#drop");
+["dragenter","dragover"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+document.addEventListener("drop", e => { if (e.dataTransfer.files.length) uploadAll([...e.dataTransfer.files]); });
+
+$("#sendText").addEventListener("click", async () => {
+  const t = $("#text").value; if (!t.trim()) return;
+  const r = await fetch("/api/text", {method:"POST", body: JSON.stringify({text:t})});
+  if (r.ok) { $("#text").value=""; toast("Texto enviado al teléfono"); lastSig=""; load(); }
+});
+
+load(); setInterval(load, 2000);
+</script>
+</body>
+</html>

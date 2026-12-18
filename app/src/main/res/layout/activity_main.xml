@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="64dp" android:layout_height="64dp"
+                android:src="@drawable/logo" android:contentDescription="Edo" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:text="Edo-Scanner"
+                android:textSize="26sp" android:textStyle="bold" android:textColor="@color/edo_ink" />
+            <ImageButton android:id="@+id/btnSettings" android:layout_width="48dp" android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@android:drawable/ic_menu_manage" android:contentDescription="Ajustes" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnScan"
+            android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginTop="16dp"
+            android:text="Escanear QR o código de barras" android:textSize="16sp" app:cornerRadius="14dp" />
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnOcr"
+            android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginTop="8dp"
+            android:text="Digitalizar texto (foto o galería)" android:textSize="16sp" app:cornerRadius="14dp" />
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnFiles"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginTop="8dp"
+            android:text="Enviar fotos o archivos al PC" android:textSize="16sp" app:cornerRadius="14dp" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:background="@drawable/card_bg"
+            android:orientation="vertical" android:padding="16dp">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:text="Conexión con el PC" android:textSize="18sp" android:textStyle="bold" />
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swServer"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/txtServer" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:textSize="15sp" android:lineSpacingExtra="4dp"
+                android:text="Activa la conexión. En el PC, abre el navegador (Chrome, Edge…) con la dirección que aparecerá aquí. El PC y el teléfono deben estar en la misma red Wi‑Fi." />
+
+            <TextView android:id="@+id/txtUrl" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:textSize="22sp" android:textStyle="bold"
+                android:textColor="@color/edo_red" android:textIsSelectable="true" android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="Bandeja" android:textSize="18sp" android:textStyle="bold" />
+            <Button android:id="@+id/btnClear" style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Vaciar" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/list" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

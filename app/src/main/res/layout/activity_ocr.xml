@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <!-- Paso 1: tomar la foto -->
+    <FrameLayout android:id="@+id/camBox" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="#000">
+        <androidx.camera.view.PreviewView android:id="@+id/preview"
+            android:layout_width="match_parent" android:layout_height="match_parent" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_gravity="bottom" android:background="#88000000" android:gravity="center"
+            android:orientation="horizontal" android:padding="20dp">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnGallery"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Galería" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnShot"
+                android:layout_width="wrap_content" android:layout_height="64dp" android:layout_marginStart="24dp"
+                android:text="Tomar foto" android:textSize="16sp" app:cornerRadius="32dp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Paso 2: leer el texto -->
+    <androidx.core.widget.NestedScrollView android:id="@+id/resultBox" android:visibility="gone"
+        android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="16dp">
+            <ImageView android:id="@+id/photo" android:layout_width="match_parent" android:layout_height="220dp"
+                android:scaleType="fitCenter" android:background="#EEE" android:contentDescription="Foto" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnLocal"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:text="Leer sin internet" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnGemini"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" android:text="Leer con Gemini (IA)" />
+            </LinearLayout>
+            <ProgressBar android:id="@+id/progress" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="center" android:visibility="gone" />
+            <EditText android:id="@+id/text" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:minLines="6" android:gravity="top|start"
+                android:hint="Aquí aparecerá el texto. Puedes corregirlo antes de enviarlo."
+                android:inputType="textMultiLine" android:importantForAutofill="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSendText"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:text="Texto al PC" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSendPhoto"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" android:text="Foto al PC" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnCopy"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Copiar" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnShare"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Compartir" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnAgain"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Otra foto" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>
